@@ -1,6 +1,6 @@
 {
   "name": "@entwicklerberg/react",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "React-адаптер пагинации: usePagination, <Pagination />, стили и иконки. Совместим с Next.js App Router.",
   "license": "MIT",
   "type": "module",
