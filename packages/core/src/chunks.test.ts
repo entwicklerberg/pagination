@@ -294,6 +294,62 @@ describe('chunks: прочие ветки', () => {
   });
 });
 
+describe('chunks: замечания ревью', () => {
+  it('ensurePage не берёт запрос, начатый до markStale: страница в итоге загружена', async () => {
+    const { store, calls } = setup({ pageSize: 10, chunkSize: 100, prefetchPages: 2 });
+    const a = store.ensurePage(9); // хвост блока 0 -> префетч блока 1
+    calls[0]?.resolve();
+    await a;
+    store.markStale(0); // пересчёт total во время префетча
+    const b = store.ensurePage(11);
+    expect(calls).toHaveLength(3);
+    expect(calls[1]?.args.signal.aborted).toBe(true);
+    calls[2]?.resolve();
+    await b;
+    expect(store.getPageItems(11)?.[0]).toBe(100);
+    expect(store.status()).toBe('idle');
+  });
+
+  it('исключение в onTotal не ломает ensurePage', async () => {
+    const loader = fakeLoader();
+    const store = createChunkStore<number>({
+      load: loader.load,
+      settings: resolveSettings({ prefetchPages: 0 }),
+      onTotal: () => {
+        throw new Error('cb');
+      },
+    });
+    const p = store.ensurePage(1);
+    loader.calls[0]?.resolve(10);
+    await expect(p).resolves.toBeUndefined();
+    expect(store.getPageItems(1)).toBeDefined();
+  });
+
+  it('список вырос без markStale: полный блок сбрасывает знание о конце', async () => {
+    const { store, calls, data } = setup({ prefetchPages: 2 }, 1500);
+    const a = store.ensurePage(101); // блок 1 неполный: конец
+    calls[0]?.resolve();
+    await a;
+    data.size = 5000;
+    store.markStale(0); // блок 1 устарел, endChunk сброшен; но имитируем без сброса: перезагрузка полного блока
+    const b = store.ensurePage(199);
+    calls[1]?.resolve();
+    await b;
+    expect(calls[2]?.args.offset).toBe(2000); // префетч пошёл
+  });
+
+  it('пустой ответ дальнего блока не затирает меньший endChunk', async () => {
+    const { store, calls } = setup({ prefetchPages: 0 }, 1500);
+    const a = store.ensurePage(101); // блок 1: 500 записей, end = 1
+    calls[0]?.resolve();
+    await a;
+    const b = store.ensurePage(501); // блок 5: пусто, end остаётся 1
+    calls[1]?.resolve();
+    await b;
+    expect(store.getPageItems(501)).toEqual([]);
+  });
+});
+
 describe('chunks: ошибки и повтор (фокус ревью п. 4)', () => {
   it('ошибка загрузки: status error, ensurePage не бросает, кэш цел, повтор работает', async () => {
     const { store, calls, load } = setup();

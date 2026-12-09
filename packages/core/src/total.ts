@@ -7,10 +7,10 @@ const MAX_BACKOFF_MS = 3_600_000;
 export interface TotalWatcher {
   /**
    * Запускает наблюдение: сразу берёт значение (если вкладка видима, иначе при возврате),
-   * затем пересчитывает по `refreshIntervalMs`. При `0` периодического пересчёта нет, только это одно значение.
+   * затем пересчитывает по `refreshIntervalMs`. При `0` периодического пересчёта нет: только это одно значение, и если оно не получилось, повторять нужно вручную через `refresh()`.
    */
   start(): void;
-  /** Останавливает наблюдение и гасит таймер. Ответ запроса, летевшего в момент остановки, игнорируется. */
+  /** Останавливает наблюдение и гасит таймер. Ответ запроса, летевшего в момент остановки, игнорируется; сам запрос не дублируется, если сразу вызвать `start()`. */
   stop(): void;
   /** Ручной пересчёт. Параллельные вызовы дают один запрос. Не бросает: ошибка в `error()`. */
   refresh(): Promise<void>;
@@ -59,6 +59,8 @@ export function createTotalWatcher(args: CreateTotalWatcherArgs): TotalWatcher {
   let visible = true;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let inflight: Promise<void> | undefined;
+  /** Реальный сетевой запрос. Переживает stop(), чтобы stop/start не слали вторую копию параллельно. */
+  let fetching: Promise<number> | undefined;
   let failures = 0;
   let nextDueAt = 0;
   /** Растёт при stop(): ответы запросов прошлого запуска игнорируются. */
@@ -107,6 +109,17 @@ export function createTotalWatcher(args: CreateTotalWatcherArgs): TotalWatcher {
     if (visible) armTimer(delay);
   }
 
+  function rawFetch(): Promise<number> {
+    if (fetching) return fetching;
+    const p = (async (): Promise<number> => fetchTotal())();
+    fetching = p;
+    const clear = (): void => {
+      if (fetching === p) fetching = undefined;
+    };
+    p.then(clear, clear);
+    return p;
+  }
+
   function refresh(): Promise<void> {
     if (inflight) return inflight;
     clearTimer();
@@ -114,7 +127,7 @@ export function createTotalWatcher(args: CreateTotalWatcherArgs): TotalWatcher {
     const request = (async (): Promise<void> => {
       let changed: boolean;
       try {
-        const n = await fetchTotal();
+        const n = await rawFetch();
         if (!Number.isSafeInteger(n) || n < 0) throw new TypeError('fetchTotal вернул не целое неотрицательное число');
         if (mine !== epoch) return;
         changed = n !== current || lastError !== undefined;

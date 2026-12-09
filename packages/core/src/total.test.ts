@@ -125,6 +125,21 @@ describe('total: пересчёт по интервалу', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('stop/start подряд (StrictMode) не шлёт второй запрос параллельно', async () => {
+    let resolve: (n: number) => void = () => undefined;
+    const fetchTotal = vi.fn(() => new Promise<number>((r) => (resolve = r)));
+    const watcher = createTotalWatcher({ fetchTotal, settings: settings() });
+    watcher.start();
+    watcher.stop();
+    watcher.start();
+    expect(fetchTotal).toHaveBeenCalledTimes(1);
+    resolve(9);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(watcher.value()).toBe(9);
+    watcher.stop();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('stop без start безопасен; после stop можно снова start', async () => {
     const { watcher, fetchTotal } = setup();
     watcher.stop();

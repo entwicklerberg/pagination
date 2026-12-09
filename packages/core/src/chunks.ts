@@ -152,9 +152,16 @@ export function createChunkStore<T>(args: CreateChunkStoreArgs<T>): ChunkStore<T
     }
     cache.delete(chunk);
     cache.set(chunk, { items, stale: flight.stale, pages: new Map() });
-    if (items.length < chunkSize) endChunk = chunk;
+    if (items.length < chunkSize) endChunk = endChunk === undefined ? chunk : Math.min(endChunk, chunk);
+    else if (endChunk !== undefined && chunk >= endChunk) endChunk = undefined; // список вырос
     evict();
-    if (typeof total === 'number' && Number.isSafeInteger(total) && total >= 0) onTotal?.(total);
+    if (typeof total === 'number' && Number.isSafeInteger(total) && total >= 0) {
+      try {
+        onTotal?.(total);
+      } catch {
+        // колбэк приложения не должен ломать загрузку
+      }
+    }
     notify();
     if (!flight.stale && targetPage !== undefined && targetChunk() === chunk) maybePrefetch(targetPage);
   }
@@ -187,7 +194,12 @@ export function createChunkStore<T>(args: CreateChunkStoreArgs<T>): ChunkStore<T
       if (before !== status()) notify();
       return Promise.resolve();
     }
-    const existing = flights.get(chunk);
+    let existing = flights.get(chunk);
+    if (existing?.stale) {
+      // запрос начат до markStale: его ответ был бы устаревшим, грузим заново
+      abortFlight(chunk, existing);
+      existing = undefined;
+    }
     if (existing) existing.prefetch = false; // пользователь пришёл в блок, который префетчился
     const flight = existing ?? startLoad(chunk, false);
     notify();
