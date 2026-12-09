@@ -410,6 +410,32 @@ describe('total: страницы и уменьшение total (фокус ре
     expect(clampPage(2, 0)).toBe(1);
   });
 
+  it('clampPage: не число (undefined, объект, строка) даёт 1', () => {
+    expect(Reflect.apply(clampPage, undefined, [undefined, 3])).toBe(1);
+    expect(Reflect.apply(clampPage, undefined, [{}, 3])).toBe(1);
+    expect(Reflect.apply(clampPage, undefined, ['abc', 3])).toBe(1);
+    expect(Reflect.apply(clampPage, undefined, ['2', 3])).toBe(1);
+  });
+
+  it('restart во время летящего запроса: старый ответ игнорируется, новый запрос уходит заново', async () => {
+    const resolvers: Array<(n: number) => void> = [];
+    const fetchTotal = vi.fn(() => new Promise<number>((resolve) => resolvers.push(resolve)));
+    const watcher = createTotalWatcher({ fetchTotal, settings: settings(0) });
+    watcher.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchTotal).toHaveBeenCalledTimes(1);
+    watcher.restart();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchTotal).toHaveBeenCalledTimes(2);
+    resolvers[1]?.(30);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(watcher.value()).toBe(30);
+    resolvers[0]?.(100); // поздний ответ старого запроса
+    await vi.advanceTimersByTimeAsync(0);
+    expect(watcher.value()).toBe(30);
+    watcher.stop();
+  });
+
   it('total уменьшился ниже текущей страницы: страница зажимается в новую последнюю', async () => {
     const { watcher } = setup({ values: [10_000, 55] });
     watcher.start();
