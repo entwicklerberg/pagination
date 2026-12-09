@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts', 'src/errors.ts', 'src/escape.ts', 'src/settings.ts', 'src/window.ts'],
+  entry: ['src/index.ts', 'src/errors.ts', 'src/escape.ts', 'src/settings.ts', 'src/window.ts', 'src/chunks.ts', 'src/total.ts'],
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,
