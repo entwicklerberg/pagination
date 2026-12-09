@@ -1,17 +1,17 @@
-# @super-pagination/core
+# @entwicklerberg/core
 
-Ядро пагинации на TypeScript: без DOM, без зависимостей. Имя и scope рабочие, окончательные выберет владелец.
+Ядро пагинации на TypeScript: без DOM, без зависимостей.
 
 
-Для React используйте `@super-pagination/react`. Здесь собраны модули для любого фреймворка и для сервера.
+Для React используйте `@entwicklerberg/react`. Здесь собраны модули для любого фреймворка и для сервера.
 
 ## Подключение по модулям
 
 ```ts
-import { toSafeString } from '@super-pagination/core/escape';
-import { resolveSettings } from '@super-pagination/core/settings';
-import { buildPageWindow } from '@super-pagination/core/window';
-import { createPaginator } from '@super-pagination/core/controller'; // блоки, total, снимок состояния
+import { toSafeString } from '@entwicklerberg/core/escape';
+import { resolveSettings } from '@entwicklerberg/core/settings';
+import { buildPageWindow } from '@entwicklerberg/core/window';
+import { createPaginator } from '@entwicklerberg/core/controller'; // блоки, total, снимок состояния
 ```
 
 ## Значения по умолчанию

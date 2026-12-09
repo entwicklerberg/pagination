@@ -1,5 +1,5 @@
 {
-  "name": "@super-pagination/react",
+  "name": "@entwicklerberg/react",
   "version": "0.0.0",
   "description": "React-адаптер пагинации: usePagination, <Pagination />, стили и иконки. Совместим с Next.js App Router.",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@super-pagination/core": "workspace:*"
+    "@entwicklerberg/core": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=18"

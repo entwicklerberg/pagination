@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { toSafeString } from '@super-pagination/core';
+import { toSafeString } from '@entwicklerberg/core';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 

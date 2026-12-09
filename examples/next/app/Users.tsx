@@ -1,8 +1,8 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { Pagination, usePagination } from '@super-pagination/react';
-import '@super-pagination/react/styles.css';
+import { Pagination, usePagination } from '@entwicklerberg/react';
+import '@entwicklerberg/react/styles.css';
 import { fetchUsersCount, loadUsers, statsStore, type User } from './fake-db';
 
 export function Users() {
