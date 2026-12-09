@@ -1,0 +1,69 @@
+/* Стили super-pagination. Тема задаётся CSS-переменными на .sp-root (их выставляет <Pagination />). */
+.sp-root {
+  display: block;
+  width: 100%;
+  color: var(--sp-color, #b40e0e);
+  font: inherit;
+}
+
+.sp-list {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--sp-border, #000000);
+  border-radius: var(--sp-radius, 0);
+  background: transparent;
+  color: var(--sp-color, #b40e0e);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sp-button:hover:not([aria-disabled="true"]) {
+  background: var(--sp-active-bg, #ffffff);
+}
+
+.sp-button:focus-visible {
+  outline: 2px solid var(--sp-color, #b40e0e);
+  outline-offset: 2px;
+}
+
+.sp-button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.sp-button.sp-active {
+  background: var(--sp-active-bg, #ffffff);
+  color: var(--sp-active-color, #41ff35);
+  cursor: default;
+}
+
+.sp-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  color: var(--sp-color, #b40e0e);
+}
+
+.sp-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

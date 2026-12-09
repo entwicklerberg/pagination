@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx",
+    "paths": { "@super-pagination/core": ["../core/src/index.ts"] }
+  },
+  "include": ["src", "test", "*.config.ts"]
+}
