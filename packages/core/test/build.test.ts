@@ -13,7 +13,7 @@ describe('сборка core', () => {
   }, 120_000);
 
   it('собраны ESM, CJS и типы для каждого subpath', () => {
-    for (const name of ['index', 'errors', 'escape', 'settings', 'window']) {
+    for (const name of ['index', 'errors', 'escape', 'settings', 'window', 'chunks', 'total']) {
       for (const ext of ['js', 'cjs', 'd.ts', 'd.cts']) {
         expect(existsSync(join(dist, `${name}.${ext}`)), `${name}.${ext}`).toBe(true);
       }

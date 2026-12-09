@@ -4,3 +4,7 @@ export { defaultSettings, resolveSettings } from './settings';
 export type { DeepPartial, PaginationSettings, PaginationSettingsInput, PaginationTheme } from './settings';
 export { buildPageWindow } from './window';
 export type { PageItem } from './window';
+export { createChunkStore } from './chunks';
+export type { ChunkLoader, ChunkLoaderArgs, ChunkStatus, ChunkStore, CreateChunkStoreArgs } from './chunks';
+export { clampPage, createTotalWatcher, pageCountFor } from './total';
+export type { CreateTotalWatcherArgs, TotalWatcher } from './total';
