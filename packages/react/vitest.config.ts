@@ -3,7 +3,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
-    alias: { '@super-pagination/core': fileURLToPath(new URL('../core/src/index.ts', import.meta.url)) },
+    alias: { '@entwicklerberg/core': fileURLToPath(new URL('../core/src/index.ts', import.meta.url)) },
   },
   test: {
     include: ['src/**/*.test.{ts,tsx}', 'test/**/*.test.{ts,tsx}'],

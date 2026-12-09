@@ -9,7 +9,7 @@ import {
   type PaginationSettingsInput,
   type PaginationTheme,
   type PaginatorSnapshot,
-} from '@super-pagination/core';
+} from '@entwicklerberg/core';
 import { useContainerWidth } from './useContainerWidth';
 
 /** Ширина одной кнопки страницы, px (совпадает с min-width в styles.css). */

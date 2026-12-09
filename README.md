@@ -4,10 +4,10 @@
 
 | Пакет | Что внутри |
 |---|---|
-| [`@super-pagination/core`](packages/core) | чистый TypeScript без DOM и зависимостей: настройки, экранирование, окно страниц, блоки, `total`, контроллер |
-| [`@super-pagination/react`](packages/react) | `usePagination`, `<Pagination />`, стили и иконки; подходит для Next.js App Router и SSR |
+| [`@entwicklerberg/core`](packages/core) | чистый TypeScript без DOM и зависимостей: настройки, экранирование, окно страниц, блоки, `total`, контроллер |
+| [`@entwicklerberg/react`](packages/react) | `usePagination`, `<Pagination />`, стили и иконки; подходит для Next.js App Router и SSR |
 
-> Имя и scope `@super-pagination/*` рабочие, окончательные выберет владелец. В npm пакеты пока не опубликованы.
+> Scope `@entwicklerberg` (npm-аккаунт владельца). В npm пакеты пока не опубликованы.
 
 ## Примеры
 
@@ -32,7 +32,7 @@ pnpm changeset                          # описать изменение дл
 cd packages/react && pnpm pack          # собрать тарболл для проверки установки
 ```
 
-Публикацию (`changeset publish`) делает владелец после выбора имени и scope.
+Публикацию (`changeset publish`) делает владелец после создания npm-организации или проверки доступа к scope @entwicklerberg.
 
 ## Лицензия
 

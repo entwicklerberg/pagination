@@ -1,4 +1,4 @@
-# @super-pagination/react
+# @entwicklerberg/react
 
 React-адаптер пагинации: хук `usePagination`, компонент `<Pagination />`, стили и встроенные SVG-иконки.
 Работает с SSR и Next.js App Router (сборка начинается с `"use client"`). Пагинатор создаётся в эффекте, поэтому на сервере запросов нет.
@@ -6,16 +6,16 @@ React-адаптер пагинации: хук `usePagination`, компоне�
 ## Установка
 
 ```bash
-pnpm add @super-pagination/react react
+pnpm add @entwicklerberg/react react
 ```
 
-`@super-pagination/core` ставится автоматически; `toSafeString` и `PaginationConfigError` реэкспортируются из react-пакета. Другие модули ядра (`/controller`, `/window` и т. д.) требуют `pnpm add @super-pagination/core`. `react >= 18` это peer-зависимость.
+`@entwicklerberg/core` ставится автоматически; `toSafeString` и `PaginationConfigError` реэкспортируются из react-пакета. Другие модули ядра (`/controller`, `/window` и т. д.) требуют `pnpm add @entwicklerberg/core`. `react >= 18` это peer-зависимость.
 
 ## Быстрый старт
 
 ```tsx
-import { Pagination, usePagination } from '@super-pagination/react';
-import '@super-pagination/react/styles.css';
+import { Pagination, usePagination } from '@entwicklerberg/react';
+import '@entwicklerberg/react/styles.css';
 
 export function Users({ filter }: { filter: string }) {
   const paginator = usePagination<User>({
@@ -67,7 +67,7 @@ export function Users({ filter }: { filter: string }) {
 
 ## Стили и иконки
 
-`import '@super-pagination/react/styles.css'` подключает базовые стили (необязательно: можно писать свои на классах `sp-root`, `sp-list`, `sp-button`, `sp-active`, `sp-dots`, `sp-icon` или передать `classNames`). Кнопки не меньше 40x40 px, виден `:focus-visible`.
+`import '@entwicklerberg/react/styles.css'` подключает базовые стили (необязательно: можно писать свои на классах `sp-root`, `sp-list`, `sp-button`, `sp-active`, `sp-dots`, `sp-icon` или передать `classNames`). Кнопки не меньше 40x40 px, виден `:focus-visible`.
 
 Внешний вид задаётся CSS-переменными. `settings.theme` проверяется (только `#hex`, `rgb()`, `hsl()`, `var(--x)`; радиус `0`, `px|rem|em|%` или `var(--x)`) и превращается в переменные:
 
@@ -88,7 +88,7 @@ export function Users({ filter }: { filter: string }) {
 ## Безопасность
 
 - Текст записей выводите как обычные дети React (`{u.name}`): React экранирует их сам.
-- Для `dangerouslySetInnerHTML`, `v-html` и серверной генерации HTML оборачивайте каждое значение в `toSafeString` (экспортируется из `@super-pagination/react`, тот же самый из `@super-pagination/core/escape`). Не оборачивайте значения, которые идут как дети React: будет двойное экранирование (`&amp;lt;`).
+- Для `dangerouslySetInnerHTML`, `v-html` и серверной генерации HTML оборачивайте каждое значение в `toSafeString` (экспортируется из `@entwicklerberg/react`, тот же самый из `@entwicklerberg/core/escape`). Не оборачивайте значения, которые идут как дети React: будет двойное экранирование (`&amp;lt;`).
 - `ariaLabel`, `labels` и номера страниц компонент выводит сам.
 - Настройки и тема проверяются по белому списку до попадания в CSS.
 - Ответы `load` и `fetchTotal` проверяются: `items` должен быть массивом, `total` целым числом не меньше 0.

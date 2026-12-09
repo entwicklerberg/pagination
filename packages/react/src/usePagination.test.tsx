@@ -2,7 +2,7 @@
 import { StrictMode } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PaginationSettingsInput } from '@super-pagination/core';
+import type { PaginationSettingsInput } from '@entwicklerberg/core';
 import { Pagination } from './Pagination';
 import { usePagination, type UsePaginationResult } from './usePagination';
 

@@ -1,5 +1,5 @@
 {
-  "name": "@super-pagination/core",
+  "name": "@entwicklerberg/core",
   "version": "0.0.0",
   "description": "Ядро пагинации: блочная загрузка, окно страниц, экранирование. Без DOM и зависимостей.",
   "license": "MIT",

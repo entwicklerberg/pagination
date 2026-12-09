@@ -203,7 +203,7 @@ importers:
 
   examples/next:
     dependencies:
-      '@super-pagination/react':
+      '@entwicklerberg/react':
         specifier: workspace:*
         version: link:../../packages/react
       next:
@@ -231,7 +231,7 @@ importers:
 
   examples/react-vite:
     dependencies:
-      '@super-pagination/react':
+      '@entwicklerberg/react':
         specifier: workspace:*
         version: link:../../packages/react
       react:
@@ -274,7 +274,7 @@ importers:
 
   packages/react:
     dependencies:
-      '@super-pagination/core':
+      '@entwicklerberg/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:

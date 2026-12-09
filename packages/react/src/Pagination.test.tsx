@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defaultSettings, buildPageWindow, type PaginatorSnapshot } from '@super-pagination/core';
+import { defaultSettings, buildPageWindow, type PaginatorSnapshot } from '@entwicklerberg/core';
 import { Pagination } from './Pagination';
 import type { UsePaginationResult } from './usePagination';
 
