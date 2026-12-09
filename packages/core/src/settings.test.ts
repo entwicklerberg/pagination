@@ -193,3 +193,19 @@ describe('resolveSettings: цвета и радиус (защита от CSS-и�
     }
   });
 });
+
+describe('resolveSettings: устойчивость', () => {
+  it('длинная строка цвета отклоняется быстро (нет ReDoS)', () => {
+    const started = performance.now();
+    expect(bad({ theme: { color: 'rgb(1' + ' '.repeat(50000) + '!' } })).toThrow(PaginationConfigError);
+    expect(bad({ theme: { color: 'rgb(1 1' + ' '.repeat(50000) + '!' } })).toThrow(PaginationConfigError);
+    expect(bad({ theme: { radius: '1'.repeat(50000) } })).toThrow(PaginationConfigError);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+
+  it('объекты с чужим прототипом отклоняются, значения прототипа не читаются', () => {
+    expect(() => loose(Object.create({ pageSize: 20 }))).toThrow(PaginationConfigError);
+    expect(() => loose(new Date())).toThrow(PaginationConfigError);
+    expect(resolveSettings(Object.assign(Object.create(null), { pageSize: 20 })).pageSize).toBe(20);
+  });
+});

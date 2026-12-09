@@ -77,6 +77,16 @@ describe('buildPageWindow: инварианты', () => {
     expect(show(win(2.7, 20, 7))).toBe('1 *2 3 4 5 ..> 20');
   });
 
+  it('±Infinity зажимается в границы', () => {
+    expect(show(win(Infinity, 100, 7))).toBe('1 <.. 96 97 98 99 *100');
+    expect(show(win(-Infinity, 100, 7))).toBe('*1 2 3 4 5 ..> 100');
+    expect(win(1, Infinity, 7)).toHaveLength(7);
+  });
+
+  it('огромный slots ограничен сверху', () => {
+    expect(win(5, 1e9, 2e7).length).toBeLessThanOrEqual(101);
+  });
+
   it('некорректные slots приводятся к минимуму 5', () => {
     expect(win(1, 20, 3)).toHaveLength(5);
     expect(win(1, 20, NaN)).toHaveLength(5);
@@ -84,7 +94,6 @@ describe('buildPageWindow: инварианты', () => {
 
   it('pageCount не число: одна страница', () => {
     expect(show(win(1, NaN, 7))).toBe('*1');
-    expect(show(win(1, Infinity, 7))).toBe('*1');
   });
 
   it('для всех (current, pageCount, slots): длина, первая/последняя, одна текущая, нет одиночных пропусков, страницы возрастают', () => {

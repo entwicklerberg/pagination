@@ -60,12 +60,22 @@ const MIN_REFRESH_MS = 15000;
 const MAX_REFRESH_MS = 86_400_000;
 
 const HEX_COLOR = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
-const FUNC_COLOR = /^(?:rgb|hsl)a?\(\s*[0-9.]+(?:deg|%)?(?:\s*[,\s]\s*[0-9.]+%?){2}(?:\s*[,/]\s*[0-9.]+%?)?\s*\)$/;
+const FUNC_COLOR = /^(?:rgb|hsl)a?\(\s*[0-9.]+(?:deg|%)?(?:\s*,\s*|\s+)[0-9.]+%?(?:\s*,\s*|\s+)[0-9.]+%?(?:\s*[,/]\s*[0-9.]+%?)?\s*\)$/;
+const MAX_COLOR_LENGTH = 64;
+const MAX_RADIUS_LENGTH = 32;
 const CSS_VAR = /^var\(--[a-zA-Z0-9_-]+\)$/;
 const RADIUS = /^(?:0|(?:[0-9]+|[0-9]*\.[0-9]+)(?:px|rem|em|%))$/;
 
+/** Только простые объекты (прототип `Object.prototype` или `null`): `Date`, `Map` и т. п. отклоняются. */
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const proto: unknown = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+/** Читает только собственные свойства: унаследованные через прототип игнорируются. */
+function own(obj: Record<string, unknown>, key: string): unknown {
+  return Object.hasOwn(obj, key) ? obj[key] : undefined;
 }
 
 function rejectUnknownKeys(obj: Record<string, unknown>, allowed: readonly string[], where: string): void {
@@ -77,7 +87,7 @@ function rejectUnknownKeys(obj: Record<string, unknown>, allowed: readonly strin
 }
 
 function readInt(obj: Record<string, unknown>, key: string, fallback: number, min: number, max: number): number {
-  const raw = obj[key];
+  const raw = own(obj, key);
   if (raw === undefined) return fallback;
   if (typeof raw !== 'number') throw new PaginationConfigError(`${key}: нужно число`);
   const value = Number(raw);
@@ -97,18 +107,18 @@ function readOddInt(obj: Record<string, unknown>, key: string, fallback: number)
 }
 
 function readColor(obj: Record<string, unknown>, key: string, fallback: string): string {
-  const raw = obj[key];
+  const raw = own(obj, key);
   if (raw === undefined) return fallback;
-  if (typeof raw !== 'string' || !(HEX_COLOR.test(raw) || FUNC_COLOR.test(raw) || CSS_VAR.test(raw))) {
+  if (typeof raw !== 'string' || raw.length > MAX_COLOR_LENGTH || !(HEX_COLOR.test(raw) || FUNC_COLOR.test(raw) || CSS_VAR.test(raw))) {
     throw new PaginationConfigError(`theme.${key}: допустимы #hex, rgb(), hsl(), var(--имя)`);
   }
   return raw;
 }
 
 function readRadius(obj: Record<string, unknown>, fallback: string): string {
-  const raw = obj['radius'];
+  const raw = own(obj, 'radius');
   if (raw === undefined) return fallback;
-  if (typeof raw !== 'string' || !(RADIUS.test(raw) || CSS_VAR.test(raw))) {
+  if (typeof raw !== 'string' || raw.length > MAX_RADIUS_LENGTH || !(RADIUS.test(raw) || CSS_VAR.test(raw))) {
     throw new PaginationConfigError('theme.radius: допустимы длина (px, rem, em, %), 0 или var(--имя)');
   }
   return raw;
@@ -163,7 +173,7 @@ export function resolveSettings(input?: PaginationSettingsInput): PaginationSett
     throw new PaginationConfigError(`refreshIntervalMs: 0 (выключено) или не меньше ${MIN_REFRESH_MS}`);
   }
 
-  const stale = input['staleOnTotalChange'];
+  const stale = own(input, 'staleOnTotalChange');
   if (stale !== undefined && typeof stale !== 'boolean') {
     throw new PaginationConfigError('staleOnTotalChange: нужен boolean');
   }
@@ -178,6 +188,6 @@ export function resolveSettings(input?: PaginationSettingsInput): PaginationSett
     maxSlots,
     refreshIntervalMs,
     staleOnTotalChange: stale ?? d.staleOnTotalChange,
-    theme: Object.freeze(resolveTheme(input['theme'], d.theme)),
+    theme: Object.freeze(resolveTheme(own(input, 'theme'), d.theme)),
   });
 }
