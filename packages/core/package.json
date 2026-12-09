@@ -1,0 +1,31 @@
+{
+  "name": "@super-pagination/core",
+  "version": "0.0.0",
+  "description": "Ядро пагинации: блочная загрузка, окно страниц, экранирование. Без DOM и зависимостей.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist"],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" } },
+    "./errors": { "import": { "types": "./dist/errors.d.ts", "default": "./dist/errors.js" }, "require": { "types": "./dist/errors.d.cts", "default": "./dist/errors.cjs" } },
+    "./escape": { "import": { "types": "./dist/escape.d.ts", "default": "./dist/escape.js" }, "require": { "types": "./dist/escape.d.cts", "default": "./dist/escape.cjs" } },
+    "./settings": { "import": { "types": "./dist/settings.d.ts", "default": "./dist/settings.js" }, "require": { "types": "./dist/settings.d.cts", "default": "./dist/settings.cjs" } },
+    "./window": { "import": { "types": "./dist/window.d.ts", "default": "./dist/window.js" }, "require": { "types": "./dist/window.d.cts", "default": "./dist/window.cjs" } },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsup": "^9.0.0",
+    "vitest": "^5.1.2"
+  }
+}
