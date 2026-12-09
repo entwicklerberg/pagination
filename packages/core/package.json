@@ -1,6 +1,6 @@
 {
   "name": "@entwicklerberg/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Ядро пагинации: блочная загрузка, окно страниц, экранирование. Без DOM и зависимостей.",
   "license": "MIT",
   "type": "module",
