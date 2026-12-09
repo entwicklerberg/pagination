@@ -27,7 +27,7 @@ export interface Paginator<T> {
   getSnapshot(): PaginatorSnapshot<T>;
   /** Подписка на изменения снимка. Исключения подписчиков игнорируются. Возвращает функцию отписки. */
   subscribe(fn: () => void): () => void;
-  /** Переход на страницу. Номер зажимается в `[1, pageCount]` (не число даёт 1). Не бросает; ошибки видны в снимке. */
+  /** Переход на страницу. Номер зажимается в `[1, pageCount]` (не число и NaN дают 1, +Infinity даёт последнюю страницу). Не бросает; ошибки видны в снимке. */
   goTo(page: number): Promise<void>;
   /** `goTo(page + 1)`. */
   next(): Promise<void>;
@@ -157,7 +157,7 @@ export function createPaginator<T>(args: CreatePaginatorArgs<T>): Paginator<T> {
 
   function goTo(target: number): Promise<void> {
     if (destroyed) return Promise.resolve();
-    const wanted = typeof target === 'number' && Number.isFinite(target) ? target : 1;
+    const wanted = typeof target === 'number' && !Number.isNaN(target) ? target : 1; // ±Infinity зажимает clampPage
     page = clampPage(wanted, pageCountFor(total, settings.pageSize));
     const loading = chunks.ensurePage(page);
     update();

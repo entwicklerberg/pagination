@@ -213,7 +213,7 @@ export function createChunkStore<T>(args: CreateChunkStoreArgs<T>): ChunkStore<T
     const cached = entry.pages.get(page);
     if (cached) return cached;
     const start = ((page - 1) % pagesPerChunk) * pageSize;
-    const slice = entry.items.slice(start, start + pageSize);
+    const slice = Object.freeze(entry.items.slice(start, start + pageSize));
     entry.pages.set(page, slice);
     return slice;
   }

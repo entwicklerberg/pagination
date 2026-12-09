@@ -377,11 +377,11 @@ describe('пагинатор: reset и летящий fetchTotal', () => {
 });
 
 describe('пагинатор: мусорный номер страницы и неизменяемость снимка', () => {
-  it('goTo(undefined | объект | строка | Infinity) даёт страницу 1 без NaN', async () => {
+  it('goTo(undefined | объект | строка | -Infinity) даёт страницу 1 без NaN', async () => {
     const { paginator, calls } = setup();
     calls[0]?.resolve();
     await flush();
-    for (const bad of [undefined, {}, 'abc', '5', Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+    for (const bad of [undefined, {}, 'abc', '5', Number.NEGATIVE_INFINITY]) {
       void paginator.goTo(5);
       expect(paginator.getSnapshot().page).toBe(5);
       void Reflect.apply(paginator.goTo, paginator, [bad]);
@@ -389,6 +389,25 @@ describe('пагинатор: мусорный номер страницы и н
       expect(s.page).toBe(1);
       expect(Number.isNaN(s.page)).toBe(false);
     }
+    paginator.destroy();
+  });
+
+  it('goTo(+Infinity) переходит на последнюю страницу', async () => {
+    const { paginator, calls } = setup();
+    calls[0]?.resolve();
+    await flush();
+    void paginator.goTo(Number.POSITIVE_INFINITY);
+    expect(paginator.getSnapshot().page).toBe(paginator.getSnapshot().pageCount);
+    paginator.destroy();
+  });
+
+  it('items снимка заморожены', async () => {
+    const { paginator, calls } = setup();
+    calls[0]?.resolve();
+    await flush();
+    const { items } = paginator.getSnapshot();
+    expect(items.length).toBeGreaterThan(0);
+    expect(Object.isFrozen(items)).toBe(true);
     paginator.destroy();
   });
 
