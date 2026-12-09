@@ -17,6 +17,8 @@
     "./window": { "import": { "types": "./dist/window.d.ts", "default": "./dist/window.js" }, "require": { "types": "./dist/window.d.cts", "default": "./dist/window.cjs" } },
     "./chunks": { "import": { "types": "./dist/chunks.d.ts", "default": "./dist/chunks.js" }, "require": { "types": "./dist/chunks.d.cts", "default": "./dist/chunks.cjs" } },
     "./total": { "import": { "types": "./dist/total.d.ts", "default": "./dist/total.js" }, "require": { "types": "./dist/total.d.cts", "default": "./dist/total.cjs" } },
+    "./responsive": { "import": { "types": "./dist/responsive.d.ts", "default": "./dist/responsive.js" }, "require": { "types": "./dist/responsive.d.cts", "default": "./dist/responsive.cjs" } },
+    "./controller": { "import": { "types": "./dist/controller.d.ts", "default": "./dist/controller.js" }, "require": { "types": "./dist/controller.d.cts", "default": "./dist/controller.cjs" } },
     "./package.json": "./package.json"
   },
   "scripts": {

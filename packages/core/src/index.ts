@@ -8,3 +8,7 @@ export { createChunkStore } from './chunks';
 export type { ChunkLoader, ChunkLoaderArgs, ChunkStatus, ChunkStore, CreateChunkStoreArgs } from './chunks';
 export { clampPage, createTotalWatcher, pageCountFor } from './total';
 export type { CreateTotalWatcherArgs, TotalWatcher } from './total';
+export { slotsForWidth } from './responsive';
+export type { SlotsForWidthArgs } from './responsive';
+export { createPaginator } from './controller';
+export type { CreatePaginatorArgs, Paginator, PaginatorSnapshot } from './controller';

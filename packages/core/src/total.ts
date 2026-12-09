@@ -12,6 +12,11 @@ export interface TotalWatcher {
   start(): void;
   /** Останавливает наблюдение и гасит таймер. Ответ запроса, летевшего в момент остановки, игнорируется; сам запрос не дублируется, если сразу вызвать `start()`. */
   stop(): void;
+  /**
+   * Перезапуск после смены источника данных (фильтра): как `stop()` + `start()`, но запрос уходит заново,
+   * даже если старый ещё летит. Ответ старого запроса игнорируется, текущее значение держится до нового ответа.
+   */
+  restart(): void;
   /** Ручной пересчёт. Параллельные вызовы дают один запрос. Не бросает: ошибка в `error()`. */
   refresh(): Promise<void>;
   /** Адаптер сообщает видимость вкладки. Скрыта: таймер снят; видима: пересчёт сразу, если интервал истёк. */
@@ -37,8 +42,9 @@ export function pageCountFor(total: number | undefined, pageSize: number): numbe
   return Math.max(1, Math.ceil(total / pageSize));
 }
 
-/** Зажимает номер страницы в `[1, pageCount]`; не число даёт 1. */
+/** Зажимает номер страницы в `[1, pageCount]`; не число (NaN, `undefined`, строка, объект) даёт 1. */
 export function clampPage(page: number, pageCount: number): number {
+  if (typeof page !== 'number') return 1;
   const last = Number.isFinite(pageCount) && pageCount >= 1 ? Math.floor(pageCount) : 1;
   if (Number.isNaN(page)) return 1;
   return Math.min(Math.max(Math.trunc(page), 1), last);
@@ -148,20 +154,30 @@ export function createTotalWatcher(args: CreateTotalWatcherArgs): TotalWatcher {
     return request;
   }
 
+  function start(): void {
+    if (running) return;
+    running = true;
+    nextDueAt = 0;
+    if (visible) void refresh();
+  }
+
+  function stop(): void {
+    running = false;
+    epoch += 1;
+    inflight = undefined;
+    clearTimer();
+  }
+
   return {
-    start(): void {
-      if (running) return;
-      running = true;
-      nextDueAt = 0;
-      if (visible) void refresh();
-    },
-    stop(): void {
-      running = false;
-      epoch += 1;
-      inflight = undefined;
-      clearTimer();
-    },
+    start,
+    stop,
     refresh,
+    restart(): void {
+      stop();
+      fetching = undefined;
+      failures = 0; // откат ошибок старого источника к новому не относится
+      start();
+    },
     setVisible(next: boolean): void {
       if (next === visible) return;
       visible = next;
