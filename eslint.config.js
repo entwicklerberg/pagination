@@ -7,7 +7,7 @@ const forbiddenGlobals = ['window', 'document', 'ResizeObserver', 'navigator', '
 }));
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', 'example/**'] },
+  { ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', '**/.next/**', '**/next-env.d.ts', 'example/**'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {

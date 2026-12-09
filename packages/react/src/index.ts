@@ -1,3 +1,4 @@
+export { PaginationConfigError, toSafeString } from '@super-pagination/core';
 export { usePagination } from './usePagination';
 export type { UsePaginationArgs, UsePaginationResult } from './usePagination';
 export { useContainerWidth } from './useContainerWidth';

@@ -2,7 +2,8 @@
 
 Ядро пагинации на TypeScript: без DOM, без зависимостей. Имя и scope рабочие, окончательные выберет владелец.
 
-Статус: v0 (S1). Готово: `settings`, `escape`, `window`. Блоки, пересчёт total и контроллер появятся в следующих версиях.
+
+Для React используйте `@super-pagination/react`. Здесь собраны модули для любого фреймворка и для сервера.
 
 ## Подключение по модулям
 
@@ -10,6 +11,7 @@
 import { toSafeString } from '@super-pagination/core/escape';
 import { resolveSettings } from '@super-pagination/core/settings';
 import { buildPageWindow } from '@super-pagination/core/window';
+import { createPaginator } from '@super-pagination/core/controller'; // блоки, total, снимок состояния
 ```
 
 ## Значения по умолчанию
@@ -30,3 +32,9 @@ import { buildPageWindow } from '@super-pagination/core/window';
 ## Безопасность вывода
 
 `toSafeString(value)` приводит любое значение к строке и заменяет `& < > " ' \``. Не бросает ошибок.
+
+Выводите значение как текст (`textContent`, дети React). Для `innerHTML` и шаблонов строк с HTML оборачивайте каждое значение в `toSafeString`.
+
+## Проверка ввода
+
+Ответы загрузчика (`items`, `total`), число страниц и номер страницы приводятся к безопасным значениям: `total` только целое не меньше 0, номер страницы зажимается в `[1, pageCount]` (`NaN` и не число дают 1, `+Infinity` последнюю), массив записей страницы и снимок заморожены (поверхностно: объекты-записи принадлежат приложению).
