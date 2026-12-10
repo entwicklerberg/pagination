@@ -458,3 +458,22 @@ describe('total: страницы и уменьшение total (фокус ре
     watcher.stop();
   });
 });
+
+describe('createIdleTotalWatcher', () => {
+  it('ничего не делает: нет запросов, нет таймеров, значение пустое', async () => {
+    const { createIdleTotalWatcher } = await import('./total');
+    const w = createIdleTotalWatcher();
+    const seen: number[] = [];
+    const unsubscribe = w.subscribe(() => seen.push(1));
+    w.start();
+    w.setVisible(false);
+    w.setVisible(true);
+    await w.refresh();
+    w.restart();
+    w.stop();
+    unsubscribe();
+    expect(w.value()).toBeUndefined();
+    expect(w.error()).toBeUndefined();
+    expect(seen).toEqual([]);
+  });
+});

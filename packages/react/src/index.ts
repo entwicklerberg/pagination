@@ -4,5 +4,7 @@ export type { UsePaginationArgs, UsePaginationResult } from './usePagination';
 export { useContainerWidth } from './useContainerWidth';
 export { Pagination } from './Pagination';
 export type { PaginationProps, PaginationClassNames, IconValue, LabelKey, LabelValue } from './Pagination';
+export { Preloader } from './Preloader';
+export type { PreloaderAnimation, PreloaderPalette, PreloaderProps } from './Preloader';
 export { defaultIcons } from './icons';
 export type { IconKey } from './icons';

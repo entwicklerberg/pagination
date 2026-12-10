@@ -67,3 +67,94 @@
   align-items: center;
   justify-content: center;
 }
+
+/* Прелоадер. Цвета и размер задаются CSS-переменными (их выставляет <Preloader />). */
+.sp-preload-host {
+  position: relative;
+}
+
+/* Пока идёт загрузка, хост не схлопывается: оверлей закрывает не нулевую область. */
+.sp-preload-host:has(> .sp-preload) {
+  min-height: var(--sp-pre-min-height, 200px);
+}
+
+.sp-preload {
+  --sp-pre-bg: var(--sp-pre-bg-light, #ffffff);
+  --sp-pre-color: var(--sp-pre-color-light, #b40e0e);
+  --sp-pre-opacity: var(--sp-pre-opacity-light, 0.55);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--sp-pre-bg) calc(var(--sp-pre-opacity) * 100%), transparent);
+  border-radius: inherit;
+}
+
+/* Ночная схема: сама по системной настройке или у предка с классом dark / data-theme="dark". */
+@media (prefers-color-scheme: dark) {
+  .sp-preload[data-scheme="auto"] {
+    --sp-pre-bg: var(--sp-pre-bg-dark, #000000);
+    --sp-pre-color: var(--sp-pre-color-dark, #41ff35);
+    --sp-pre-opacity: var(--sp-pre-opacity-dark, 0.6);
+  }
+}
+
+:is(.dark, [data-theme="dark"]) .sp-preload[data-scheme="auto"] {
+  --sp-pre-bg: var(--sp-pre-bg-dark, #000000);
+  --sp-pre-color: var(--sp-pre-color-dark, #41ff35);
+  --sp-pre-opacity: var(--sp-pre-opacity-dark, 0.6);
+}
+
+.sp-preload[data-scheme="dark"] {
+  --sp-pre-bg: var(--sp-pre-bg-dark, #000000);
+  --sp-pre-color: var(--sp-pre-color-dark, #41ff35);
+  --sp-pre-opacity: var(--sp-pre-opacity-dark, 0.6);
+}
+
+.sp-preload-icon {
+  display: inline-flex;
+  width: var(--sp-pre-size, 40px);
+  height: var(--sp-pre-size, 40px);
+  align-items: center;
+  justify-content: center;
+  color: var(--sp-pre-color);
+}
+
+.sp-preload-ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: calc(var(--sp-pre-size, 40px) / 10) solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+.sp-preload[data-animation="spin"] .sp-preload-icon {
+  animation: sp-preload-spin var(--sp-pre-speed, 800ms) linear infinite;
+}
+
+.sp-preload[data-animation="pulse"] .sp-preload-icon {
+  animation: sp-preload-pulse var(--sp-pre-speed, 800ms) ease-in-out infinite;
+}
+
+@keyframes sp-preload-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sp-preload-pulse {
+  50% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-preload[data-animation] .sp-preload-icon {
+    animation-duration: calc(var(--sp-pre-speed, 800ms) * 3);
+  }
+}

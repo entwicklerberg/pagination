@@ -281,6 +281,25 @@ describe('пагинатор: total', () => {
   });
 });
 
+describe('пагинатор: без fetchTotal', () => {
+  it('не делает запросов количества, total берётся из ответа load', async () => {
+    const calls: ChunkLoaderArgs[] = [];
+    const load = vi.fn((args: ChunkLoaderArgs) => {
+      calls.push(args);
+      return Promise.resolve({ items: Array.from({ length: args.limit }, (_, i) => args.offset + i), total: 100 });
+    });
+    const paginator = createPaginator<number>({
+      load,
+      settings: { pageSize: 10, chunkSize: 20, maxChunks: 5, prefetchPages: 0, refreshIntervalMs: 60_000 },
+    });
+    await flush();
+    expect(paginator.getSnapshot()).toMatchObject({ total: 100, pageCount: 10, status: 'idle' });
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    expect(load).toHaveBeenCalledTimes(1);
+    paginator.destroy();
+  });
+});
+
 describe('пагинатор: слоты и окно', () => {
   it('setSlots: нечётное в границах, мусор игнорируется', async () => {
     const { paginator, calls } = setup({}, 10_000);

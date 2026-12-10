@@ -21,7 +21,8 @@ export function Users({ filter }: { filter: string }) {
   const paginator = usePagination<User>({
     // Один запрос за блок (по умолчанию 1000 записей). Верните { items, total? }.
     load: ({ offset, limit, signal }) => fetchUsers({ offset, limit, filter, signal }),
-    // Дешёвый запрос количества, например SELECT count(*) или значение из кэша.
+    // Необязательно. Дешёвый запрос количества (SELECT count(*) или значение из кэша).
+    // Если не передан, total берётся из поля `total` ответа load: отдельного запроса нет.
     fetchTotal: () => fetchUsersCount(filter),
     settings: { pageSize: 20 },
     resetKey: filter, // смена ключа сбрасывает кэш и возвращает на страницу 1
@@ -80,6 +81,32 @@ export function Users({ filter }: { filter: string }) {
 | `radius` | `--sp-radius` | `0` |
 
 Иконки: `<Pagination icons={{ first, last, prev, next, prevStep, nextStep, dots }} />`, каждая это `ReactNode` или функция. Подписи кнопок (`aria-label`): проп `labels`.
+
+## Прелоадер
+
+`<Preloader />` затеняет содержимое и крутит иконку, пока `active` истинно (обычно `snapshot.status === 'loading'`).
+
+```tsx
+import { Preloader } from '@entwicklerberg/react';
+
+<Preloader
+  active={snapshot.status === 'loading'}
+  size={44}                                              // px или CSS-длина: '2.5rem'; вне 1..400 px даёт 40px
+  light={{ background: '#808080', color: '#b40e0e', opacity: 0.5 }}
+  dark={{ background: '#000000', color: '#41ff35', opacity: 0.6 }}
+  scheme="auto"                                          // auto: system и класс .dark / data-theme="dark"; light или dark фиксируют
+  animation="spin"                                       // spin | pulse | none
+  speedMs={800}                                          // период цикла, 50..10000
+  label="Загрузка"
+>
+  <ul>{/* записи */}</ul>
+</Preloader>
+```
+
+- `opacity` зажимается в `0..1`, нечисловое значение даёт значение по умолчанию.
+- Цвета принимаются только в форматах `#hex`, `rgb()`, `hsl()`, `var(--имя)`; остальное заменяется значением по умолчанию.
+- Иконка заменяется свойством `icon`.
+- Уважается `prefers-reduced-motion`: движение замедляется втрое.
 
 ## Next.js (App Router)
 

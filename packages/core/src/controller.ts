@@ -1,6 +1,6 @@
 import { createChunkStore, type ChunkLoader, type ChunkStatus } from './chunks';
 import { resolveSettings, type PaginationSettingsInput } from './settings';
-import { clampPage, createTotalWatcher, pageCountFor } from './total';
+import { clampPage, createIdleTotalWatcher, createTotalWatcher, pageCountFor } from './total';
 import { buildPageWindow, type PageItem } from './window';
 
 /** Снимок состояния пагинатора. Неизменяемый: при отсутствии изменений `getSnapshot()` возвращает тот же объект. */
@@ -52,8 +52,11 @@ export interface Paginator<T> {
 export interface CreatePaginatorArgs<T> {
   /** Загрузчик блока (может вернуть `total`). */
   load: ChunkLoader<T>;
-  /** Дешёвый запрос общего числа записей. */
-  fetchTotal: () => Promise<number>;
+  /**
+   * Дешёвый запрос общего числа записей. Необязательный: если не передан, `total` берётся
+   * из ответов `load` (поле `total`), и отдельных запросов количества нет.
+   */
+  fetchTotal?: () => Promise<number>;
   /** Настройки (проверяются `resolveSettings`). */
   settings?: PaginationSettingsInput;
   /**
@@ -92,7 +95,8 @@ export function createPaginator<T>(args: CreatePaginatorArgs<T>): Paginator<T> {
     settings,
     onTotal: (n) => applyTotal(n),
   });
-  const watcher = createTotalWatcher({ fetchTotal: args.fetchTotal, settings });
+  const fetchTotal = args.fetchTotal;
+  const watcher = fetchTotal === undefined ? createIdleTotalWatcher() : createTotalWatcher({ fetchTotal, settings });
 
   function build(): PaginatorSnapshot<T> {
     const pageCount = pageCountFor(total, settings.pageSize);
