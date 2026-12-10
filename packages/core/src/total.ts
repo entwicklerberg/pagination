@@ -36,6 +36,23 @@ export interface CreateTotalWatcherArgs {
   random?: () => number;
 }
 
+/**
+ * Пустой наблюдатель: используется, когда `fetchTotal` не передан. Никаких запросов и таймеров,
+ * `total` приходит только из ответов загрузчика блока (`load` → `total`).
+ */
+export function createIdleTotalWatcher(): TotalWatcher {
+  return {
+    start: () => undefined,
+    stop: () => undefined,
+    restart: () => undefined,
+    refresh: () => Promise.resolve(),
+    setVisible: () => undefined,
+    value: () => undefined,
+    error: () => undefined,
+    subscribe: () => () => undefined,
+  };
+}
+
 /** Число страниц по `total`. Нет данных, 0 и мусор дают одну страницу. */
 export function pageCountFor(total: number | undefined, pageSize: number): number {
   if (total === undefined || !Number.isFinite(total) || total <= 0) return 1;

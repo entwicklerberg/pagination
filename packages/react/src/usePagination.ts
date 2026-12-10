@@ -31,8 +31,11 @@ function itemWidthFor(pageCount: number): number {
 export interface UsePaginationArgs<T> {
   /** Загрузчик блока. Смена идентичности не пересоздаёт пагинатор. */
   load: ChunkLoader<T>;
-  /** Запрос общего числа записей. Смена идентичности не пересоздаёт пагинатор. */
-  fetchTotal: () => Promise<number>;
+  /**
+   * Запрос общего числа записей (необязательный). Не передан: `total` берётся из ответов `load`,
+   * отдельного запроса количества нет. Смена идентичности не пересоздаёт пагинатор.
+   */
+  fetchTotal?: () => Promise<number>;
   /** Настройки. Пагинатор пересоздаётся, только если изменилось их содержимое (JSON). */
   settings?: PaginationSettingsInput;
   /** Ключ данных (например, фильтр): при смене вызывается `reset()`. */
@@ -57,6 +60,7 @@ export interface UsePaginationResult<T> {
  */
 export function usePagination<T>(args: UsePaginationArgs<T>): UsePaginationResult<T> {
   const { load, fetchTotal, settings, resetKey } = args;
+  const hasFetchTotal = fetchTotal !== undefined;
 
   // Актуальные функции читаются через ref: их смена не пересоздаёт пагинатор.
   // Эффект объявлен первым, чтобы ref обновился до создания пагинатора.
@@ -89,9 +93,10 @@ export function usePagination<T>(args: UsePaginationArgs<T>): UsePaginationResul
 
   useEffect(() => {
     const input = settingsRef.current;
+    // Наличие fetchTotal решается при создании: без него пагинатор не делает запросов количества.
     const created = createPaginator<T>({
       load: (a) => loadRef.current(a),
-      fetchTotal: () => fetchTotalRef.current(),
+      ...(hasFetchTotal ? { fetchTotal: () => (fetchTotalRef.current ?? (() => Promise.resolve(0)))() } : {}),
       ...(input === undefined ? {} : { settings: input }),
     });
     setInstance(created);

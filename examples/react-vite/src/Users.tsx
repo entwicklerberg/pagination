@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { Pagination, usePagination } from '@entwicklerberg/react';
+import { Pagination, Preloader, usePagination } from '@entwicklerberg/react';
 import '@entwicklerberg/react/styles.css';
 import { fetchUsersCount, loadUsers, statsStore, type User } from './fake-db';
 
@@ -22,13 +22,21 @@ export function Users() {
       <p data-testid="status">
         Страница {snapshot.page} из {snapshot.pageCount}, статус: {snapshot.status}
       </p>
-      <ul data-testid="list">
-        {snapshot.items.map((u) => (
-          <li key={u.id}>
-            {u.id}. {u.name} ({u.email})
-          </li>
-        ))}
-      </ul>
+      <Preloader
+        active={snapshot.status === 'loading'}
+        size={44}
+        light={{ background: '#808080', color: '#b40e0e', opacity: 0.5 }}
+        dark={{ background: '#000000', color: '#41ff35', opacity: 0.6 }}
+        animation="spin"
+      >
+        <ul data-testid="list">
+          {snapshot.items.map((u) => (
+            <li key={u.id}>
+              {u.id}. {u.name} ({u.email})
+            </li>
+          ))}
+        </ul>
+      </Preloader>
       <Pagination paginator={paginator} ariaLabel="Пользователи" />
     </main>
   );

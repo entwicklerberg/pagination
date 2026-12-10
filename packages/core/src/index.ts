@@ -6,7 +6,7 @@ export { buildPageWindow } from './window';
 export type { PageItem } from './window';
 export { createChunkStore } from './chunks';
 export type { ChunkLoader, ChunkLoaderArgs, ChunkStatus, ChunkStore, CreateChunkStoreArgs } from './chunks';
-export { clampPage, createTotalWatcher, pageCountFor } from './total';
+export { clampPage, createIdleTotalWatcher, createTotalWatcher, pageCountFor } from './total';
 export type { CreateTotalWatcherArgs, TotalWatcher } from './total';
 export { slotsForWidth } from './responsive';
 export type { SlotsForWidthArgs } from './responsive';
