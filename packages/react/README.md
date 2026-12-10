@@ -6,10 +6,10 @@ React-адаптер пагинации: хук `usePagination`, компоне�
 ## Установка
 
 ```bash
-pnpm add @entwicklerberg/react react
+pnpm add @entwicklerberg/react@latest react
 ```
 
-`@entwicklerberg/core` ставится автоматически; `toSafeString` и `PaginationConfigError` реэкспортируются из react-пакета. Другие модули ядра (`/controller`, `/window` и т. д.) требуют `pnpm add @entwicklerberg/core`. `react >= 18` это peer-зависимость.
+`@entwicklerberg/core` ставится автоматически; `toSafeString` и `PaginationConfigError` реэкспортируются из react-пакета. Другие модули ядра (`/controller`, `/window` и т. д.) требуют `pnpm add @entwicklerberg/core@latest`. `react >= 18` это peer-зависимость.
 
 ## Быстрый старт
 
